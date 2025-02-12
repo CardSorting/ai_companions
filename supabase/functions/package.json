@@ -1,0 +1,17 @@
+{
+  "name": "supabase-edge-functions",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.48.1",
+    "openai": "^4.28.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.17",
+    "typescript": "~5.3.3"
+  }
+}
