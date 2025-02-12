@@ -3,6 +3,7 @@ import { Companion } from '../../types/companion.types';
 import { FilterState, PaginationState } from '../../types/filters';
 import { companionService } from '../factories/companion-service.factory';
 import { ApiError } from '../../core/errors/api-errors';
+import { debounce } from '../../utils/debounce';
 
 interface UseCompanionsOptions {
   filters: FilterState;
@@ -35,7 +36,19 @@ export function useCompanions({
   const abortControllerRef = useRef<AbortController | null>(null);
   const isMountedRef = useRef(false);
 
+  // Track last successful response to prevent infinite loops
+  const lastResponseRef = useRef<string | null>(null);
+
   const fetchCompanions = useCallback(async () => {
+    // Generate a cache key from the filters
+    const cacheKey = JSON.stringify(filters);
+
+    // If this exact request was just made successfully, skip it
+    if (lastResponseRef.current === cacheKey) {
+      console.log('[useCompanions] Skipping duplicate request:', cacheKey);
+      return;
+    }
+
     // Cancel any in-flight request
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
@@ -49,23 +62,36 @@ export function useCompanions({
       setIsLoading(true);
       setError(null);
 
+      console.log('[useCompanions] Fetching companions with filters:', filters);
       const result = await companionService.listCompanions(
         filters,
         abortController.signal
       );
 
       if (result.error) {
+        console.error('[useCompanions] Error fetching companions:', result.error);
         throw result.error;
       }
 
       if (result.data && isMountedRef.current) {
+        console.log('[useCompanions] Successfully fetched companions:', result.data);
         setCompanions(result.data.companions);
         setPagination(result.data.pagination);
+        // Update last successful response
+        lastResponseRef.current = cacheKey;
       }
     } catch (err) {
       if (isMountedRef.current) {
+        console.error('[useCompanions] Error in fetch:', err);
         setCompanions([]);
-        setError(err instanceof ApiError ? err : new ApiError('UNKNOWN_ERROR', 'Failed to fetch companions'));
+        if (err instanceof ApiError) {
+          setError(err);
+        } else if (err instanceof Error && err.name === 'AbortError') {
+          // Ignore abort errors
+          return;
+        } else {
+          setError(new ApiError('UNKNOWN_ERROR', 'Failed to fetch companions'));
+        }
       }
     } finally {
       if (isMountedRef.current) {
@@ -78,12 +104,21 @@ export function useCompanions({
     }
   }, [filters]);
 
+  // Debounce filter changes
+  const debouncedFetch = useCallback(
+    debounce(() => {
+      if (autoFetch) {
+        fetchCompanions();
+      }
+    }, 300),
+    [fetchCompanions, autoFetch]
+  );
+
   useEffect(() => {
     isMountedRef.current = true;
-
-    if (autoFetch) {
-      fetchCompanions();
-    }
+    // Reset last response when filters change
+    lastResponseRef.current = null;
+    debouncedFetch();
 
     return () => {
       isMountedRef.current = false;
@@ -92,7 +127,7 @@ export function useCompanions({
         abortControllerRef.current = null;
       }
     };
-  }, [fetchCompanions, autoFetch]);
+  }, [debouncedFetch]);
 
   return {
     companions,

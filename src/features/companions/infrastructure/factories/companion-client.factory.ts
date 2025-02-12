@@ -24,9 +24,13 @@ export class CompanionClientFactory {
   }
 
   static createDefault(): ICompanionRepository {
-    const baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080';
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+    if (!supabaseUrl) {
+      console.error('VITE_SUPABASE_URL is not configured');
+      throw new Error('Supabase URL is required');
+    }
     return this.createRepository({
-      baseURL: `${baseURL}/api/v1`,
+      baseURL: `${supabaseUrl}/rest/v1`,
       defaultTimeout: 10000,
       headers: {
         'Content-Type': 'application/json',
