@@ -26,11 +26,15 @@ export interface CompanionFormData {
 }
 
 export type CreateCompanionRequest = Omit<CompanionFormData, 'id'>;
+
 export type CompanionUpdateFields = {
   name?: string;
   personalityTraits?: string[];
   instructions?: string;
   description?: string;
+  visibility?: CompanionVisibility;
+  imageUrl?: string;
+  imageUrlThumbnail?: string;
 };
 
 export type UpdateCompanionRequest = CompanionUpdateFields & { id: string };

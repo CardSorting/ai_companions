@@ -110,14 +110,13 @@ class ChatService {
       .from('conversations')
       .select('messages')
       .order('created_at', { ascending: false })
-      .limit(1)
-      .single();
+      .limit(1);
 
     if (error) {
       throw new Error(`Failed to fetch conversation history: ${error.message}`);
     }
 
-    return data?.messages || [];
+    return data?.[0]?.messages || [];
   }
 
   async clearConversationHistory(): Promise<void> {

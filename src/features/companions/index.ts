@@ -1,26 +1,52 @@
-// Pages
-export { CompanionsPage } from './pages/CompanionsPage';
-export { CreateCompanionPage } from './pages/CreateCompanionPage';
+// Core exports
+export { ApiError, ErrorCode } from './core/errors/api-errors';
+export type { ApplicationError } from './core/errors/api-errors';
+export type { ICompanionRepository } from './core/interfaces/companion-repository.interface';
+export type { 
+  Result,
+  ApplicationError as ResultApplicationError,
+  QueryRequest,
+  QueryResponse,
+  QueryState
+} from './core/types/result';
 
-// Components
-export { CompanionCard } from './components/CompanionList/CompanionCard';
-export { CompanionList } from './components/CompanionList/CompanionList';
-
-// Types
+// Type exports
 export type {
   Companion,
   CompanionFormData,
   CreateCompanionRequest,
   UpdateCompanionRequest,
-  CompanionFilters,
   CompanionValidationError,
+  CompanionUpdateFields,
+  CompanionVisibility
 } from './types/companion.types';
 
-// Services
-export { companionApi } from './api/companionApi';
-export { companionService } from './services/companionService';
+export type {
+  FilterState,
+  CompanionQueryResult,
+  PaginationState,
+  SortField,
+  SortOrder,
+  CompanionCategory
+} from './types/filters';
 
-// Hooks
-export { useCompanionForm } from './hooks/useCompanionForm';
-export { useCompanionCreation } from './hooks/useCompanionCreation';
-export { useCompanionList } from './components/CompanionList/hooks/useCompanionList';
+export { COMPANION_CATEGORIES, DEFAULT_FILTERS, DEFAULT_PAGE_SIZE } from './types/filters';
+
+// Service exports
+export { CompanionService } from './application/services/companion.service';
+export { companionService } from './application/factories/companion-service.factory';
+
+// Hook exports
+export { useCompanions } from './application/hooks/useCompanions';
+export { useCompanion } from './application/hooks/useCompanion';
+export { useCompanionCreation, useCompanionForm } from './application/hooks/useCompanionCreation';
+
+// Factory exports
+export { CompanionServiceFactory } from './application/factories/companion-service.factory';
+export { CompanionClientFactory } from './infrastructure/factories/companion-client.factory';
+
+// Infrastructure exports (for advanced use cases)
+export type { IQueryClient } from './infrastructure/http/query-client.interface';
+export type { QueryClientConfig } from './infrastructure/http/query-client.interface';
+export { AxiosQueryClient } from './infrastructure/http/axios-query-client';
+export { CompanionRepository } from './infrastructure/repositories/companion.repository';
