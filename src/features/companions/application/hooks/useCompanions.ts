@@ -1,9 +1,10 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { Companion } from '../../types/companion.types';
 import { FilterState, PaginationState } from '../../types/filters';
-import { companionService } from '../factories/companion-service.factory';
+import { getCompanionService } from '../factories/companion-service.factory';
 import { ApiError } from '../../core/errors/api-errors';
 import { debounce } from '../../utils/debounce';
+import { CompanionService } from '../services/companion.service';
 
 interface UseCompanionsOptions {
   filters: FilterState;
@@ -39,7 +40,21 @@ export function useCompanions({
   // Track last successful response to prevent infinite loops
   const lastResponseRef = useRef<string | null>(null);
 
+  // Track service instance
+  const serviceRef = useRef<CompanionService | null>(null);
+
   const fetchCompanions = useCallback(async () => {
+    // Initialize service if needed
+    if (!serviceRef.current) {
+      try {
+        serviceRef.current = await getCompanionService();
+      } catch (err) {
+        console.error('[useCompanions] Failed to initialize service:', err);
+        setError(new ApiError('SERVICE_INIT_ERROR', 'Failed to initialize companion service'));
+        return;
+      }
+    }
+
     // Generate a cache key from the filters
     const cacheKey = JSON.stringify(filters);
 
@@ -55,17 +70,17 @@ export function useCompanions({
     }
 
     // Create new abort controller for this request
-    const abortController = new AbortController();
-    abortControllerRef.current = abortController;
+    const currentAbortController = new AbortController();
+    abortControllerRef.current = currentAbortController;
 
     try {
       setIsLoading(true);
       setError(null);
 
       console.log('[useCompanions] Fetching companions with filters:', filters);
-      const result = await companionService.listCompanions(
+      const result = await serviceRef.current.listCompanions(
         filters,
-        abortController.signal
+        currentAbortController.signal
       );
 
       if (result.error) {
@@ -98,7 +113,7 @@ export function useCompanions({
         setIsLoading(false);
       }
       // Clear the abort controller ref if this is still the active request
-      if (abortControllerRef.current === abortController) {
+      if (abortControllerRef.current === currentAbortController) {
         abortControllerRef.current = null;
       }
     }

@@ -1,21 +1,15 @@
 import { CompanionService } from '../services/companion.service';
-import { CompanionClientFactory } from '../../infrastructure/factories/companion-client.factory';
+import { getCompanionRepository } from '../../infrastructure/factories/companion-client.factory';
 
-export class CompanionServiceFactory {
-  static createDefault(): CompanionService {
-    const repository = CompanionClientFactory.createDefault();
-    return new CompanionService(repository);
-  }
+// Initialize the service
+let companionServicePromise: Promise<CompanionService>;
 
-  static createWithConfig(config: {
-    baseURL: string;
-    defaultTimeout?: number;
-    headers?: Record<string, string>;
-  }): CompanionService {
-    const repository = CompanionClientFactory.createRepository(config);
-    return new CompanionService(repository);
+// Create and export an async function to get the service instance
+export async function getCompanionService(): Promise<CompanionService> {
+  if (!companionServicePromise) {
+    companionServicePromise = getCompanionRepository().then(repository => {
+      return new CompanionService(repository);
+    });
   }
+  return await companionServicePromise;
 }
-
-// Export a singleton instance using default configuration
-export const companionService = CompanionServiceFactory.createDefault();

@@ -8,6 +8,11 @@ import { ApiError } from '../../core/errors/api-errors';
 
 export class AxiosQueryClient implements IQueryClient {
   private axiosInstance: AxiosInstance;
+
+  // Expose method to update headers
+  updateHeaders(headers: Record<string, string>): void {
+    Object.assign(this.axiosInstance.defaults.headers.common, headers);
+  }
   private requestFactory: RequestFactory;
   private errorHandler: HttpErrorHandler;
   private interceptorManager: InterceptorManager;
