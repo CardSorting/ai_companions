@@ -1,6 +1,6 @@
 import { IHttpClient, RequestConfig } from '../../interfaces/http/IHttpClient';
 import { ApiError, BadRequestError, UnauthorizedError, NotFoundError } from './ApiError';
-import { ApiResponse, ApiErrorResponse, createErrorResponse } from './ApiResponse';
+import { ApiResponse, ApiErrorResponse } from './ApiResponse';
 
 export abstract class BaseApi {
   constructor(

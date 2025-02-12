@@ -1,5 +1,5 @@
 import { serve, createClient } from '../deps.ts';
-import { corsHeaders, handleCors, applyCors } from '../shared/middleware/cors.ts';
+import { handleCors, applyCors } from '../shared/middleware/cors.ts';
 import { createAuthMiddleware } from '../shared/middleware/auth.ts';
 import { createOpenRouterClient } from '../shared/utils/openRouter.ts';
 import { config } from '../shared/config.ts';

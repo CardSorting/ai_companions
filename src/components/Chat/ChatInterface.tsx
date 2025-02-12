@@ -11,7 +11,6 @@ export function ChatInterface({ onError }: ChatInterfaceProps) {
     messages,
     isLoading,
     isStreaming,
-    sendMessage,
     streamMessage,
     stopStreaming,
     loadHistory,
