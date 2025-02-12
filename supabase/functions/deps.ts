@@ -1,6 +1,5 @@
 // Standard library exports
 export { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-export type { Response, Request } from "https://deno.land/std@0.168.0/http/server.ts";
 
 // Third party dependencies
 export { createClient } from "https://esm.sh/@supabase/supabase-js@2.38.4";
@@ -36,3 +35,6 @@ export type ChatCompletion = {
     };
   }>;
 };
+
+// Re-export common web types
+export type { Request } from "https://deno.land/std@0.168.0/http/server.ts";

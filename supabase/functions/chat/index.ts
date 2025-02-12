@@ -1,4 +1,4 @@
-import { serve, createClient } from '../deps.ts';
+import { serve, createClient, type Request } from '../deps.ts';
 import { handleCors, applyCors } from '../shared/middleware/cors.ts';
 import { createAuthMiddleware } from '../shared/middleware/auth.ts';
 import { createOpenRouterClient } from '../shared/utils/openRouter.ts';
@@ -15,20 +15,6 @@ const openRouter = createOpenRouterClient({
   siteUrl: config.site.url,
   siteName: config.site.name,
 });
-
-interface ChatMessage {
-  role: 'user' | 'assistant';
-  content: string;
-}
-
-interface ChatRequest {
-  messages: ChatMessage[];
-  options?: {
-    model?: string;
-    temperature?: number;
-    max_tokens?: number;
-  };
-}
 
 interface DenoRequest extends Request {
   user?: {
@@ -59,7 +45,7 @@ serve(async (req: DenoRequest) => {
 
     // Parse request body
     const requestData = await req.json();
-    const { messages, options = {} } = requestData as ChatRequest;
+    const { messages, options = {} } = requestData;
 
     // Validate request
     if (!messages || !Array.isArray(messages) || messages.length === 0) {

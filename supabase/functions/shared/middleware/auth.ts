@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, SupabaseClient } from '../../deps.ts';
 
 interface AuthError {
   message: string;
@@ -6,7 +6,7 @@ interface AuthError {
 }
 
 export class AuthMiddleware {
-  private supabase;
+  private supabase: SupabaseClient;
 
   constructor(supabaseUrl: string, supabaseKey: string) {
     this.supabase = createClient(supabaseUrl, supabaseKey);

@@ -1,4 +1,4 @@
-import { OpenAI } from '../../deps.ts';
+import { OpenAI, ChatMessage, ChatOptions, ChatCompletion } from '../../deps.ts';
 
 interface OpenRouterConfig {
   apiKey: string;
@@ -21,14 +21,9 @@ export class OpenRouterClient {
   }
 
   async createChatCompletion(
-    messages: Array<{ role: 'user' | 'assistant'; content: string }>,
-    options: {
-      model?: string;
-      temperature?: number;
-      max_tokens?: number;
-      stream?: boolean;
-    } = {}
-  ) {
+    messages: ChatMessage[],
+    options: ChatOptions = {}
+  ): Promise<ChatCompletion> {
     const {
       model = 'sophosympatheia/rogue-rose-103b-v0.2:free',
       temperature = 0.7,
@@ -42,21 +37,17 @@ export class OpenRouterClient {
       temperature,
       max_tokens,
       stream,
-    });
+    }) as Promise<ChatCompletion>;
   }
 
   async streamChatCompletion(
-    messages: Array<{ role: 'user' | 'assistant'; content: string }>,
-    options: {
-      model?: string;
-      temperature?: number;
-      max_tokens?: number;
-    } = {}
-  ) {
-    return this.createChatCompletion(messages, { ...options, stream: true });
+    messages: ChatMessage[],
+    options: ChatOptions = {}
+  ): Promise<AsyncIterable<ChatCompletion>> {
+    return this.createChatCompletion(messages, { ...options, stream: true }) as unknown as AsyncIterable<ChatCompletion>;
   }
 }
 
-export const createOpenRouterClient = (config: OpenRouterConfig) => {
+export const createOpenRouterClient = (config: OpenRouterConfig): OpenRouterClient => {
   return new OpenRouterClient(config);
 };
